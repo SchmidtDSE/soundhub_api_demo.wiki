@@ -1,5 +1,3 @@
-# Tools
-
 The SoundHub ecosystem relies on several specialized tools that handle different aspects of audio processing, configuration management, and API development. These tools are designed to work together but can also be used independently in other projects.
 
 ## Table of Contents
