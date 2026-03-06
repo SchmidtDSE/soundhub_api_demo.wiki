@@ -1,22 +1,3 @@
-ical Design
-
----
-
-**Related Resources:**
-
-- Wildlife Soundhub: https://dev.wildlifesoundhub.org
-- Wildlife Soundhub API: https://api.dev.wildlifesoundhub.org
-- Wildlife Soundhub API Docs: https://api.dev.wildlifesoundhub.org/docs
-- DSE Wildlife Sound Hub API Proxy: https://eshpezgjnn.us-west-2.awsapprunner.com
-- DSE Wildlife Sound Hub API Proxy (codebase): https://github.com/SchmidtDSE/soundhub_api_demo
-- Soundhub Model Runner: https://github.com/SchmidtDSE/soundhub_model_runner
-- Soundhub Utils: https://github.com/SchmidtDSE/soundhub_utils
-- API Dock (tool for configuring api/database-proxies): https://github.com/SchmidtDSE/api_dock
-- Cocina (python job and configuation management tool): https://github.com/SchmidtDSE/cocina
-- Sox Tensorflow (sox-style spectrograms on a GPU): https://github.com/SchmidtDSE/sox_tensorflow
-
----
-
 ## Overview
 
 [Wildlife Soundhub](https://dev.wildlifesoundhub.org) is a comprehensive platform for managing and analyzing wildlife sound recordings. The tool is powered by an [API](https://api.dev.wildlifesoundhub.org/docs) which manages project data, recordings, and detections of various species. "Detections" are generated using [birdnet](https://birdnet.cornell.edu). This technical design document describes how to expand this ecosystem by running new bioacoustic models and extending the API to serve additional detection results. In particular, we demonstrate the integration of the [Pacific Northwest Owl Model](https://www.sciencedirect.com/science/article/pii/S2352711023001693), though these methodologies can be applied to incorporate other models.
@@ -29,21 +10,19 @@ The implementation consists of two main components:
 
 ## Table of Contents
 
-- [Inference Pipeline](#inference)
-  - [Configuration](#inference-config)
-  - [Local Execution](#inference-local)
-  - [AWS SageMaker Deployment](#inference-sagemaker)
-- [API Proxy Extension](#api)
-  - [Configuration](#api-config)
-  - [Local Development](#api-local)
-  - [AWS App Runner Deployment](#api-apprunner)
-- [Tools](#tools)
-  - [Audio Processing](#audio-processing)
-  - [Python Infrastructure](#python-infrastructure)
+- [Inference Pipeline](#inference-pipeline)
+  - [Configuration](#configuration)
+  - [Local Execution](#local-execution)
+  - [AWS SageMaker Deployment](#aws-sagemaker-deployment)
+- [API Proxy Extension](#api-proxy-extension)
+  - [Configuration](#configuration-1)
+  - [Local Development](#local-development)
+  - [AWS App Runner Deployment](#aws-app-runner-deployment)
+- [Tools](https://github.com/SchmidtDSE/soundhub_api_demo/wiki/Tools)
 
 ---
 
-## Inference Pipeline {#inference}
+## Inference Pipeline
 
 The inference pipeline processes wildlife sound recordings through the Pacific Northwest Owl classification model. The system is built around a three-stage workflow managed by [Cocina](https://github.com/SchmidtDSE/cocina):
 
@@ -51,7 +30,7 @@ The inference pipeline processes wildlife sound recordings through the Pacific N
 2. **Launch SageMaker Jobs**: Deploy batch processing to AWS SageMaker for scalable execution
 3. **Aggregate Results**: Combine results from all batches into a consolidated parquet file
 
-### Configuration {#inference-config}
+### Configuration
 
 The pipeline is configured through YAML files in the `config/` directory:
 
@@ -78,7 +57,7 @@ env:
     MAX_BATCHES: null           # Process all recordings
 ```
 
-### Local Execution {#inference-local}
+### Local Execution
 
 For development and testing, the pipeline can be executed locally using Pixi:
 
@@ -93,7 +72,7 @@ pixi run cocina job owl.initialize_batches --env test
 pixi run cocina job owl.run_batch --env test PROJECT_ID=1 BATCH_INDEX=0
 ```
 
-### AWS SageMaker Deployment {#inference-sagemaker}
+### AWS SageMaker Deployment
 
 For large-scale processing, the pipeline leverages AWS SageMaker Processing Jobs:
 
@@ -116,11 +95,11 @@ The system automatically:
 
 ---
 
-## API Proxy Extension {#api}
+## API Proxy Extension
 
 The API extension creates a versioned proxy that adds Pacific Northwest Owl detections to the existing Wildlife SoundHub API. Built using [api_dock](https://github.com/SchmidtDSE/api_dock), it provides a seamless interface that maintains compatibility with the core API while adding new model results.
 
-### Configuration {#api-config}
+### Configuration
 
 The API proxy is configured through api_dock configuration files in `api_dock_config/`:
 
@@ -211,7 +190,7 @@ query_params:
 ```
 
 
-### Local Development {#api-local}
+### Local Development
 
 For local development and testing:
 
@@ -236,7 +215,7 @@ docker run -p 8080:8080 \
   soundhub-api:local
 ```
 
-### AWS App Runner Deployment {#api-apprunner}
+### AWS App Runner Deployment
 
 The production API is deployed on AWS App Runner for automatic scaling and managed infrastructure:
 
