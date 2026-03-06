@@ -1,11 +1,10 @@
-
-## Tools {#tools}
+# Tools
 
 The SoundHub ecosystem relies on several specialized tools that handle different aspects of audio processing, configuration management, and API development. These tools are designed to work together but can also be used independently in other projects.
 
-### Audio Processing {#audio-processing}
+## Audio Processing
 
-#### Soundhub Utils
+### Soundhub Utils
 
 **GitHub**: https://github.com/SchmidtDSE/soundhub_utils
 
@@ -19,7 +18,7 @@ Core audio processing utilities library that provides unified I/O across multipl
 
 **Usage in SoundHub**: The model runner pipeline uses `soundhub_utils` for all audio I/O operations, downloading recordings from the SoundHub API's S3 storage and generating spectrograms for model inference. The unified interface allows seamless switching between local development (local files) and production (S3 storage).
 
-#### Sox Tensorflow
+### Sox Tensorflow
 
 **GitHub**: https://github.com/SchmidtDSE/sox_tensorflow
 
@@ -33,9 +32,9 @@ GPU-accelerated spectrogram generation that produces spectrograms closely matchi
 
 **Usage in SoundHub**: While the current PNW Owl model pipeline primarily uses the TensorFlow backend in `soundhub_utils`, Sox Tensorflow provides an alternative for models that were specifically trained on Sox-generated spectrograms, ensuring consistent preprocessing between training and inference.
 
-### Python Infrastructure {#python-infrastructure}
+## Python Infrastructure
 
-#### API Dock
+### API Dock
 
 **GitHub**: https://github.com/SchmidtDSE/api_dock
 
@@ -50,7 +49,7 @@ Flexible API gateway that enables proxying requests to multiple remote APIs and 
 
 **Usage in SoundHub**: The API extension (`api/`) uses API Dock to create a versioned proxy that routes `/core/latest/` requests to the original SoundHub API while serving PNW Owl detection results from S3 Parquet files through `/owl/latest/` endpoints. This architecture allows adding new model results without modifying the core SoundHub infrastructure.
 
-#### Cocina
+### Cocina
 
 **GitHub**: https://github.com/SchmidtDSE/cocina
 
