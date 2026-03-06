@@ -1,7 +1,7 @@
 # DSE SoundHub API Technical Design
 
-* [Technical Design](https://github.com/SchmidtDSE/soundhub_api_demo/wiki/DSE-SoundHub-API-Technical-Design)
-* [(tools)](https://github.com/SchmidtDSE/soundhub_api_demo/wiki/Tools)
+* [Technical Design Documentation](https://github.com/SchmidtDSE/soundhub_api_demo/wiki/DSE-SoundHub-API-Technical-Design)
+* [additional tools](https://github.com/SchmidtDSE/soundhub_api_demo/wiki/Tools)
 
 ---
 
