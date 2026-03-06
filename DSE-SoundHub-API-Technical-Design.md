@@ -1,4 +1,6 @@
-[Wildlife Soundhub](https://dev.wildlifesoundhub.org) is a comprehensive platform for managing and analyzing wildlife sound recordings. The tool is powered by an [API](https://api.dev.wildlifesoundhub.org/docs) which manages project data, recordings, and detections of various species. "Detections" are generated using [birdnet](https://birdnet.cornell.edu). This technical design document describes how to expand this ecosystem by running new bioacoustic models and extending the API to serve additional detection results. In particular, we demonstrate the integration of the [Pacific Northwest Owl Model](https://www.sciencedirect.com/science/article/pii/S2352711023001693), though these methodologies can be applied to incorporate other models.
+[Wildlife Soundhub](https://dev.wildlifesoundhub.org) provides a platform for managing and analyzing bioacoustic data. The tool is powered by an [API](https://api.dev.wildlifesoundhub.org/docs) which manages project and meta data, recordings, and detections of various species. "Detections" are generated using [birdnet](https://birdnet.cornell.edu). 
+
+This technical design document describes how to expand this ecosystem by running new bioacoustic models and extending the API to serve additional detection results. In particular, we integrate the [Pacific Northwest Owl Model](https://www.sciencedirect.com/science/article/pii/S2352711023001693). However these methodologies can be applied to incorporate other models.
 
 The implementation consists of two main components:
 
@@ -32,39 +34,31 @@ The inference pipeline processes wildlife sound recordings through the Pacific N
 The pipeline is configured through YAML files in the `config/` directory:
 
 - **`config/config.yaml`**: Global settings including model paths, audio processing parameters, and spectrogram generation settings
-- **`config/args/owl/*.yaml`**: Job-specific configurations for each of the four processing stages
+- **`config/args/owl/*.yaml`**: Job-specific configurations for each of the four processing stages. 
 
-Key configuration parameters:
+To be clear: the values set in `config/config.yaml` are  can be accessed within any of the jobs, where the paramters set in `config/args/owl/run_batch.yaml` can only be used in the "run-batch" job (`jobs/owl/run_batch.py`).
 
-```yaml
-# Audio processing
-SEGMENT_DURATION: 12.0          # Model expects 12-second segments
-TARGET_SAMPLE_RATE: 8000        # Model expects 8kHz audio
-SPECTROGRAM_SHAPE: [257, 1000]  # Height x Width expected by model
+### Environment Variables
 
-# Processing stages
-env:
-  test:
-    PROJECT_ID: 1
-    BATCH_SIZE: 5               # Recordings per batch (test)
-    MAX_BATCHES: 2              # Limit for testing
-  prod:
-    PROJECT_ID: 1
-    BATCH_SIZE: 50              # Recordings per batch (production)
-    MAX_BATCHES: null           # Process all recordings
+The following environmental variables must be set.
+
+```bash
+# AWS
+export AWS_DEFAULT_REGION=...
+export AWS_ACCESS_KEY_ID=...
+export AWS_SECRET_ACCESS_KEY=...
+
+# Wildlife Soundhub
+export SOUNDHUB_SESSION_TOKEN=...
 ```
+
+Note the `SOUNDHUB_SESSION_TOKEN` may be obtained from [Wildlife Soundhub](https://dev.wildlifesoundhub.org/) after creating an account.
 
 ### Local Execution
 
-For development and testing, the pipeline can be executed locally using Pixi:
+For development and testing, the pipeline can be executed locally, on a single batch:
 
 ```bash
-# Set required environment variables
-export SOUNDHUB_SESSION_TOKEN="your-token"
-export AWS_PROFILE="your-profile"
-export TF_USE_LEGACY_KERAS=1  # Required for PNW model compatibility
-
-# Run the complete pipeline
 pixi run cocina job owl.initialize_batches --env test
 pixi run cocina job owl.run_batch --env test PROJECT_ID=1 BATCH_INDEX=0
 ```
@@ -90,6 +84,20 @@ The system automatically:
 - [SageMaker Processing Jobs Console](https://console.aws.amazon.com/sagemaker/home?region=us-west-2#/processing-jobs)
 - [CloudWatch Logs](https://console.aws.amazon.com/cloudwatch/home?region=us-west-2#logsV2:log-groups/log-group/$252Faws$252Fsagemaker$252FProcessingJobs)
 
+Once the Sagemaker jobs have completed, the results can be aggregated into a single file using
+
+pixi run cocina job owl.initialize_batches --env test
+
+# 3. Run a single batch locally
+pixi run cocina job owl.run_batch --env test PROJECT_ID=1 BATCH_INDEX=0
+
+# 4. Launch SageMaker processing jobs for all batches
+pixi run cocina job owl.launch_batch_jobs --env test
+
+```bash
+pixi run cocina job owl.aggregate_results --env test
+```
+
 ---
 
 ## API Proxy Extension
@@ -113,8 +121,6 @@ remotes:
 databases:
   - owl
 ```
-
-
 
 This configuration creates two endpoints:
 
