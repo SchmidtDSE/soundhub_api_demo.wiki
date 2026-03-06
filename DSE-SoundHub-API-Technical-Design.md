@@ -18,7 +18,6 @@ The implementation consists of two main components:
   - [Configuration](#configuration-1)
   - [Local Development](#local-development)
   - [AWS App Runner Deployment](#aws-app-runner-deployment)
-- [Tools](https://github.com/SchmidtDSE/soundhub_api_demo/wiki/Tools)
 
 ---
 
