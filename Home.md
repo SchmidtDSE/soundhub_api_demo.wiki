@@ -1,5 +1,5 @@
 * [Technical Design Documentation](https://github.com/SchmidtDSE/soundhub_api_demo/wiki/DSE-SoundHub-API-Technical-Design): A quick walkthrough of the tools used to run models and extend core soundhub-api to include the results 
-* [Additional Tools](https://github.com/SchmidtDSE/soundhub_api_demo/wiki/Tools): Discussion of additional libraries used by the tools discussed above
+* [Additional Tools](https://github.com/SchmidtDSE/soundhub_api_demo/wiki/Tools): Discussion of additional internal libraries used by the tools discussed above
 
 ---
 
