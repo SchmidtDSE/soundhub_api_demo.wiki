@@ -18,9 +18,8 @@ The SoundHub ecosystem relies on several specialized tools that handle different
 [Soundhub Model Runner](https://github.com/SchmidtDSE/soundhub_model_runner) uses `soundhub_utils` all audio I/O operations, downloading recordings from the SoundHub API's S3 storage and generating spectrograms for model inference.
 
 **Key Capabilities**:
-- **Multi-platform I/O**: Read audio files from S3, Google Cloud Storage, HTTPS URLs, and local filesystems through a unified interface
-- **Partial FLAC support**: Time-range audio extraction without downloading entire files
-- **Spectrogram Generation**: Offers multiple different approaches to spectrogram generation.  This includes "Sox-style" spectrograms needed for the PNW-OWL model (see [below](#sox-tensorflow)).
+- [Multi-platform I/O](https://github.com/SchmidtDSE/soundhub_utils/blob/main/soundhub_utils/io/io.py): Read audio files from S3, Google Cloud Storage, HTTPS URLs, and local filesystems through a unified interface. Importantly this includes **Partial FLAC support to allow for time-range audio extraction without downloading entire files
+- [Spectrogram Generation](https://github.com/SchmidtDSE/soundhub_utils/blob/main/soundhub_utils/audio/audio.py): Offers multiple different approaches to spectrogram generation.  This includes "Sox-style" spectrograms needed for the PNW-OWL model (see [below](#sox-tensorflow)).
 
 ### Sox Tensorflow
 
