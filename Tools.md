@@ -17,29 +17,18 @@ The SoundHub ecosystem relies on several specialized tools that handle different
 
 **GitHub**: https://github.com/SchmidtDSE/soundhub_utils
 
-Core audio processing utilities library that provides unified I/O across multiple storage platforms and standardized spectrogram generation. This is the foundational audio processing layer used throughout the SoundHub ecosystem.
+[soundhub\_model\_runner](https://github.com/SchmidtDSE/soundhub_model_runner) uses `soundhub_utils` for all audio I/O operations, downloading recordings from the SoundHub API's S3 storage and generating spectrograms for model inference. 
 
 **Key Capabilities**:
 - **Multi-platform I/O**: Read audio files from S3, Google Cloud Storage, HTTPS URLs, and local filesystems through a unified interface
 - **Partial FLAC support**: Time-range audio extraction without downloading entire files
-- **Multiple backends**: Spectrogram generation using TensorFlow, PyTorch, or librosa
-- **Format standardization**: Audio preprocessing, resampling, and format conversion
-
-**Usage in SoundHub**: The model runner pipeline uses `soundhub_utils` for all audio I/O operations, downloading recordings from the SoundHub API's S3 storage and generating spectrograms for model inference. The unified interface allows seamless switching between local development (local files) and production (S3 storage).
 
 ### Sox Tensorflow
 
 **GitHub**: https://github.com/SchmidtDSE/sox_tensorflow
 
-GPU-accelerated spectrogram generation that produces spectrograms closely matching the output of the Sox C binary. This tool bridges the gap between traditional Sox-based audio workflows and modern GPU-accelerated processing.
+[PNW Owl model](https://github.com/zjruff/Shiny_PNW-Cnet) relies on [Sox](https://github.com/chirlu/sox) to generate spectrogams. Sox is a C-binary that does not take adavantage of the GPU.  `sox_tensorflow` produces spectrograms closely matching the output of Sox. Comparisons of both the [spectrograms](https://github.com/SchmidtDSE/sox_tensorflow/blob/main/sox_comparison/results/summary.md) and the [pnw-owl-inference](https://github.com/SchmidtDSE/sox_tensorflow/blob/main/sox_comparison/results/model_summary.md) show a near perfect match. The max-pixel difference is +/- 2 and the vast majority of those are in the darkest pixels where there is no signal. 
 
-**Key Features**:
-- **Sox compatibility**: Generates spectrograms that match Sox C binary output with high fidelity
-- **GPU acceleration**: Uses TensorFlow for faster processing on GPU hardware
-- **Parameter matching**: Supports Sox-style STFT parameters and dynamic range settings
-- **Legacy support**: Maintains compatibility with existing Sox-based model training pipelines
-
-**Usage in SoundHub**: While the current PNW Owl model pipeline primarily uses the TensorFlow backend in `soundhub_utils`, Sox Tensorflow provides an alternative for models that were specifically trained on Sox-generated spectrograms, ensuring consistent preprocessing between training and inference.
 
 ## Python Infrastructure
 
@@ -47,7 +36,8 @@ GPU-accelerated spectrogram generation that produces spectrograms closely matchi
 
 **GitHub**: https://github.com/SchmidtDSE/api_dock
 
-Flexible API gateway that enables proxying requests to multiple remote APIs and databases through a single unified endpoint. API Dock is the foundation that allows the SoundHub API extension to seamlessly integrate new model results with the existing Wildlife SoundHub API.
+API Dock enables proxying requests to multiple remote APIs and databases through a single unified endpoint, using a few simple configuration files.
+
 
 **Core Features**:
 - **Multi-API proxying**: Route requests to different remote APIs based on URL path configuration
@@ -56,29 +46,10 @@ Flexible API gateway that enables proxying requests to multiple remote APIs and 
 - **YAML configuration**: Human-readable configuration files for defining routes and data sources
 - **Query parameters**: Declarative filtering, sorting, pagination, and conditional logic through URL parameters
 
-**Usage in SoundHub**: The API extension (`api/`) uses API Dock to create a versioned proxy that routes `/core/latest/` requests to the original SoundHub API while serving PNW Owl detection results from S3 Parquet files through `/owl/latest/` endpoints. This architecture allows adding new model results without modifying the core SoundHub infrastructure.
 
 ### Cocina
 
 **GitHub**: https://github.com/SchmidtDSE/cocina
 
-Sophisticated configuration management and job execution framework for structured Python projects. Cocina separates configuration from code, enabling the same scripts to run in different environments with different parameters through external YAML configuration.
+Cocina is configuration and job execution framework for Python projects. [soundhub\_model\_runner](https://github.com/SchmidtDSE/soundhub_model_runner) is built entirely around Cocina's job system. Each processing stage (initialize batches, run batch, launch SageMaker jobs, aggregate results) is implemented as a Cocina job with YAML configuration files, creating a pipeline that easily adaptated for processing different models projects without code changes.
 
-**Architecture**:
-- **ConfigHandler**: Manages project constants and environment-specific configuration
-- **ConfigArgs**: Loads job-specific configurations with structured argument access
-- **CLI System**: Professional command-line interface for project initialization and job execution
-- **Environment support**: Override configurations for different deployment environments (test, prod)
-
-**Usage in SoundHub**: The model runner pipeline (`soundhub_model_runner/`) is built entirely around Cocina's job system. Each processing stage (initialize batches, run batch, launch SageMaker jobs, aggregate results) is implemented as a Cocina job with YAML configuration files. This allows the same code to process different projects, use different batch sizes, and deploy to different AWS environments simply by changing configuration parameters.
-
-**Example Integration**:
-```bash
-# Run with test configuration (small batches, limited processing)
-pixi run cocina job owl.run_batch --env test PROJECT_ID=1 BATCH_INDEX=0
-
-# Run with production configuration (large batches, full processing)
-pixi run cocina job owl.run_batch --env prod PROJECT_ID=1 BATCH_INDEX=0
-```
-
-The configuration-driven approach makes the pipeline highly maintainable and allows easy adaptation for processing different acoustic models or SoundHub projects without code changes.
