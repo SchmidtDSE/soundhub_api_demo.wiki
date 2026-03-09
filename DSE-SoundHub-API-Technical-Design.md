@@ -1,6 +1,6 @@
 [Wildlife Soundhub](https://dev.wildlifesoundhub.org) provides a platform for managing and analyzing bioacoustic data. The tool is powered by an [API](https://api.dev.wildlifesoundhub.org/docs) which manages project and meta data, recordings, and detections of various species. "Detections" are generated using [birdnet](https://birdnet.cornell.edu). 
 
-This technical design document describes how to expand this ecosystem by running new bioacoustic models and extending the API to serve additional detection results. In particular, we integrate the [Pacific Northwest Owl Model](https://www.sciencedirect.com/science/article/pii/S2352711023001693). However these methodologies can be applied to incorporate other models.
+This technical design document describes how to expand this ecosystem by running new bioacoustic models and extending the API to serve additional detection results. Specifically, we integrate the [Pacific Northwest Owl Model](https://www.sciencedirect.com/science/article/pii/S2352711023001693). However these methodologies can be applied to incorporate other models.
 
 The implementation consists of two main components:
 
