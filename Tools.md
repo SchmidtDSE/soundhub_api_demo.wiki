@@ -39,11 +39,11 @@ API Dock enables proxying requests to multiple remote APIs and databases through
 
 
 **Core Features**:
-- **Multi-API proxying**: Route requests to different remote APIs based on URL path configuration
-- **Database integration**: Query Parquet files and SQL databases through REST endpoints using DuckDB
-- **Cloud storage support**: Native support for S3, Google Cloud Storage, HTTPS, and local files
-- **YAML configuration**: Human-readable configuration files for defining routes and data sources
-- **Query parameters**: Declarative filtering, sorting, pagination, and conditional logic through URL parameters
+- [CLI](https://github.com/SchmidtDSE/api_dock?tab=readme-ov-file#cli): A CLI for quickly launching FastAPI, or Flask API
+- [YAML configuration](https://github.com/SchmidtDSE/api_dock?tab=readme-ov-file#configuration-and-syntax): Human-readable configuration files for defining routes and data sources
+- [Multi-API proxying](https://github.com/SchmidtDSE/api_dock?tab=readme-ov-file#remote-configurations): Route requests to different remote APIs based on URL path configuration
+- [Database integration](https://github.com/SchmidtDSE/api_dock?tab=readme-ov-file#sql-database-support): Query Parquet files and SQL databases through REST endpoints using DuckDB
+- [Query parameters](https://github.com/SchmidtDSE/api_dock?tab=readme-ov-file#url-query-parameters): Declarative filtering, sorting, pagination, and conditional logic through URL parameters
 
 
 ### Cocina
